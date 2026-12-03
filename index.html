@@ -199,6 +199,35 @@
   </div>
 </section>
 
+<section class="quality wrap">
+  <div class="q-media" data-rv>
+    <figure class="q-shot"><span>QC / 01</span></figure>
+    <figure class="q-shot"><span>QC / 02</span></figure>
+  </div>
+  <div class="q-body">
+    <h2 class="q-title" data-lines><span class="ln"><span><em>Quality Controls</em> &amp; Project Documentation.</span></span></h2>
+    <p class="q-intro" data-rv data-d="1">Tell us the product format, destination market and records your quality team needs. We will confirm which documents apply to the project.</p>
+    <ol class="q-list">
+      <li data-rv data-d="2">
+        <span class="q-txt"><b>Incoming Material Checks</b><span>Review incoming material specifications and applicable supplier documentation against project requirements.</span></span>
+        <i class="q-num">01</i>
+      </li>
+      <li data-rv data-d="3">
+        <span class="q-txt"><b>In-Process Controls</b><span>Monitor relevant production parameters and in-process checks during bulk preparation, filling and packaging.</span></span>
+        <i class="q-num">02</i>
+      </li>
+      <li data-rv data-d="3">
+        <span class="q-txt"><b>Finished-Product Review</b><span>Evaluate finished products against approved specifications, including applicable physical, chemical and microbiological checks.</span></span>
+        <i class="q-num">03</i>
+      </li>
+      <li data-rv data-d="4">
+        <span class="q-txt"><b>Batch Records &amp; Retention Samples</b><span>Maintain applicable batch records and retention samples to support product traceability and follow-up.</span></span>
+        <i class="q-num">04</i>
+      </li>
+    </ol>
+  </div>
+</section>
+
 
 
 <script>
@@ -308,6 +337,15 @@
      n:[['18–25','°C storage'],['45–65','% RH humidity']]}
   ];
   var i = 0;
+  if(shots[0]){
+    var loopShot = shots[0].cloneNode(true);
+    loopShot.classList.remove('on');
+    loopShot.classList.add('f-clone');
+    loopShot.setAttribute('aria-hidden','true');
+    var loopCap = loopShot.querySelector('figcaption');
+    if(loopCap) loopCap.remove();
+    track.appendChild(loopShot);
+  }
   function go(n){
     i = (n + data.length) % data.length;
     var d = data[i];
@@ -320,6 +358,7 @@
     var gap = parseFloat(getComputedStyle(track).columnGap) || 0;
     var step = shots[0].getBoundingClientRect().width + gap;
     track.style.transform = 'translate3d(' + (-i * step) + 'px,0,0)';
+    track.classList.toggle('at-end', i === data.length - 1);
   }
   steps.forEach(function(b){ b.addEventListener('click', function(){ go(Number(b.dataset.i)); }); });
   arrows.forEach(function(b){ b.addEventListener('click', function(){ go(i + Number(b.dataset.dir)); }); });
