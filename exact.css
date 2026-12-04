@@ -16,7 +16,7 @@
 }
 *{box-sizing:border-box}
 html{font-size:calc(100vw / 194.3);background:var(--cream)}
-body{margin:0;background:var(--cream);color:var(--forest);font-family:Arial,'Helvetica Neue',Helvetica,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+body{margin:0;background:var(--cream);color:var(--forest);font-family:Arial,'Helvetica Neue',Helvetica,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden;overflow-x:clip}
 img{display:block}
 a{color:inherit;text-decoration:none}
 h1,h2,h3,p{margin:0}
@@ -69,9 +69,8 @@ h1 em{font-style:normal;color:var(--sage)}
 .arw[disabled]{opacity:.35;cursor:default}
 .arrows svg{width:2.4rem;height:4.4rem;fill:none;stroke:#5d6b64;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .dots{display:flex;flex-shrink:0;margin-right:4rem}
-.dots i{width:5.7rem;height:5.7rem;border-radius:50%;background:var(--sage);display:block;transition:background .45s var(--ease-soft),transform .45s var(--ease)}
+.dots i{width:5.7rem;height:5.7rem;border-radius:50%;background:var(--sage);display:block}
 .dots i+i{margin-left:-1.7rem}
-.dots i.on{background:var(--forest)}
 .trust{margin-left:2.1rem;font-size:2.4rem;line-height:2.9rem;letter-spacing:-.01em;color:#000;white-space:nowrap}
 .rail-note{margin-top:2.5rem}
 .btn-rail{margin-top:2.5rem;height:6.1rem;border-radius:3.05rem;background:var(--green);color:#fff;font-size:2.7rem;display:inline-flex;align-items:center;padding:0 .7rem 0 2.4rem;gap:2rem}
@@ -90,7 +89,14 @@ h1 em{font-style:normal;color:var(--sage)}
 .w-desc{font-size:2.3rem;line-height:3.4rem;letter-spacing:-.004em;margin-top:3.2rem;color:#fff}
 
 .card{position:relative;border-radius:2.2rem;overflow:hidden;padding:4.4rem 3.7rem 3.4rem;display:flex;flex-direction:column}
-.card-green{margin-top:11rem;padding-top:2.9rem;background:linear-gradient(160deg,rgba(4,90,64,.10) 0%,rgba(2,44,30,.26) 100%),url('assets/ai/ways-green-tone.png') center/cover;height:59.1rem}
+.card-green{margin-top:11rem;padding-top:2.9rem;height:59.1rem;isolation:isolate}
+.card-green::before{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;
+  background:url('assets/ai/ways-green-tone.png') center/cover no-repeat;
+  transform:translate3d(var(--px,0px),var(--py,0px),0) scale(var(--s,1));
+  transition:transform .6s var(--ease-soft)}
+.card-green::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(160deg,rgba(4,90,64,.10) 0%,rgba(2,44,30,.26) 100%)}
+.card-green>*{position:relative;z-index:1}
 .card-cream{width:72.8rem;margin-left:-1.6rem;margin-top:7.1rem;padding-top:3.4rem;background:linear-gradient(rgba(251,251,249,.55),rgba(251,251,249,.55)),#f8f7f2 url('assets/ai/ways-cream-crop.png') bottom right/cover no-repeat;color:var(--forest);height:58.3rem;text-align:left}
 .card-green h3{margin-top:4.1rem}
 .card-cream h3{margin-top:4.6rem}
@@ -180,7 +186,7 @@ h1 em{font-style:normal;color:var(--sage)}
 
 /* ══════════ motion ══════════ */
 :root{--ease:cubic-bezier(.16,1,.3,1);--ease-soft:cubic-bezier(.22,.61,.36,1)}
-html{scroll-behavior:smooth}
+html{scroll-behavior:auto}
 
 /* line masks — editorial "type rising off the page" */
 .ln{display:block}
@@ -209,8 +215,11 @@ html{scroll-behavior:smooth}
 .links a:hover::after{transform:scaleX(1)}
 
 /* sage cards lift */
-.cat{transition:background .5s var(--ease-soft),transform .55s var(--ease),box-shadow .55s var(--ease-soft)}
-.cat:hover{background:#b5c78b;transform:translateY(-.8rem);box-shadow:0 2.6rem 4.4rem -2.6rem rgba(25,57,47,.55)}
+.cat{position:relative;transition:background .5s var(--ease-soft),transform .55s var(--ease)}
+.cat::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  box-shadow:0 2.6rem 4.4rem -2.6rem rgba(25,57,47,.55);opacity:0;transition:opacity .55s var(--ease-soft)}
+.cat:hover{background:#b5c78b;transform:translateY(-.8rem)}
+.cat:hover::after{opacity:1}
 
 /* the two ways cards */
 .card{transition:transform .6s var(--ease),box-shadow .6s var(--ease-soft)}
@@ -232,21 +241,13 @@ html{scroll-behavior:smooth}
 .rail-social:hover .arrows .next svg{transform:translateX(.45rem)}
 .dots i:hover{transform:scale(1.12)}
 
-/* dots pop in one by one */
-.js .dots i{transform:scale(.25);opacity:0;
-  transition:transform .8s var(--ease),opacity .55s var(--ease-soft)}
-.js .rail-social.in .dots i{transform:none;opacity:1}
-.js .rail-social.in .dots i:nth-child(2){transition-delay:.09s}
-.js .rail-social.in .dots i:nth-child(3){transition-delay:.18s}
-.js .rail-social.in .dots i:nth-child(4){transition-delay:.27s}
-.js .rail-social.in .dots i:nth-child(5){transition-delay:.36s}
-
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .js [data-rv],.js .ln>span,.js .dots i{opacity:1!important;transform:none!important;transition:none!important}
+  .js [data-rv],.js .ln>span{opacity:1!important;transform:none!important;transition:none!important}
   .cat:hover,.card:hover,.btn:hover,.btn-s:hover,.btn-rail:hover{transform:none}
-  .links a::after,.c-link,.c-link b,.arrows svg{transition:none}
+  .links a::after,.c-link,.c-link b,.arrows svg,.cat::after{transition:none}
   .cats-track{transition:none}
+  .card-green::before{transform:none!important;transition:none!important}
 }
 
 /* ── aux: r&d + packaging (light-weight spec rows) ─ */

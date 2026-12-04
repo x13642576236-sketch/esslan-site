@@ -86,7 +86,7 @@
         <button class="arw prev" type="button" aria-label="Previous product categories"><svg viewBox="0 0 24 44" aria-hidden="true"><path d="M19 3 4 22l15 19"></path></svg></button>
         <button class="arw next" type="button" aria-label="Next product categories"><svg viewBox="0 0 24 44" aria-hidden="true"><path d="M5 3l15 19L5 41"></path></svg></button>
       </span>
-      <span class="dots"><i class="on"></i><i></i><i></i><i></i></span>
+      <span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
       <span class="trust">Trusted by brand <br>founders &amp; buyers</span>
     </div>
     <p class="rail-note" data-rv="" data-d="2">Explore how brands work with ESSLAN for <br>sample development, <br>packaging review and production support.</p>
@@ -255,34 +255,23 @@
   var track = document.querySelector('.cats-track');
   if(!track) return;
   var cards = [].slice.call(track.children);
-  var dots  = [].slice.call(document.querySelectorAll('.dots i'));
   var prev  = document.querySelector('.arw.prev');
   var next  = document.querySelector('.arw.next');
-  var i = 0;
+  var i = 0, stepPx = 0;
 
   function perView(){ return window.matchMedia('(max-width:900px)').matches ? cards.length : 3; }
   function maxIndex(){ return Math.max(0, cards.length - perView()); }
-  function step(){
-    if(cards.length < 2) return 0;
-    return cards[1].offsetLeft - cards[0].offsetLeft;
-  }
+  function measure(){ stepPx = cards.length < 2 ? 0 : cards[1].offsetLeft - cards[0].offsetLeft; }
   function go(n){
     i = Math.min(Math.max(n, 0), maxIndex());
-    track.style.transform = 'translate3d(' + (-i * step()) + 'px,0,0)';
-    dots.forEach(function(d, k){
-      d.classList.toggle('on', k === i);
-      d.setAttribute('data-target', k);
-    });
+    if(!stepPx) measure();
+    track.style.transform = 'translate3d(' + (-i * stepPx) + 'px,0,0)';
     if(prev) prev.disabled = i <= 0;
     if(next) next.disabled = i >= maxIndex();
   }
 
   if(prev) prev.addEventListener('click', function(){ go(i - 1); });
   if(next) next.addEventListener('click', function(){ go(i + 1); });
-  dots.forEach(function(d, k){
-    d.style.cursor = 'pointer';
-    d.addEventListener('click', function(){ go(k); });
-  });
 
   document.addEventListener('keydown', function(e){
     var box = document.querySelector('.rail-social');
@@ -294,7 +283,7 @@
   var t;
   window.addEventListener('resize', function(){
     clearTimeout(t);
-    t = setTimeout(function(){ go(i); }, 120);
+    t = setTimeout(function(){ stepPx = 0; go(i); }, 120);
   });
 
   var catsEl = document.querySelector('.cats');
@@ -305,7 +294,7 @@
       var next = i + (e.deltaY > 0 ? 1 : -1);
       if(next < 0 || next > maxIndex()) return;
       var now = Date.now();
-      if(now - lastCatWheel < 520){ e.preventDefault(); return; }
+      if(now - lastCatWheel < 520) return;
       lastCatWheel = now;
       go(next);
       e.preventDefault();
@@ -336,7 +325,12 @@
     {t:'<span>Storage</span> <br><i>&amp;</i> Dispatch',
      n:[['18–25','°C storage'],['45–65','% RH humidity']]}
   ];
-  var i = 0;
+  var i = 0, stepPx = 0;
+  function measure(){
+    if(!shots[0]) return;
+    var gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+    stepPx = shots[0].getBoundingClientRect().width + gap;
+  }
   if(shots[0]){
     var loopShot = shots[0].cloneNode(true);
     loopShot.classList.remove('on');
@@ -355,13 +349,17 @@
     title.innerHTML = d.t;
     nums.innerHTML = d.n.map(function(x){ return '<p><b>'+x[0]+'</b>'+x[1]+'</p>'; }).join('');
     [title, nums].forEach(function(el){ el.classList.add('swap'); });
-    var gap = parseFloat(getComputedStyle(track).columnGap) || 0;
-    var step = shots[0].getBoundingClientRect().width + gap;
-    track.style.transform = 'translate3d(' + (-i * step) + 'px,0,0)';
+    if(!stepPx) measure();
+    track.style.transform = 'translate3d(' + (-i * stepPx) + 'px,0,0)';
     track.classList.toggle('at-end', i === data.length - 1);
   }
   steps.forEach(function(b){ b.addEventListener('click', function(){ go(Number(b.dataset.i)); }); });
   arrows.forEach(function(b){ b.addEventListener('click', function(){ go(i + Number(b.dataset.dir)); }); });
+  var fResizeT;
+  window.addEventListener('resize', function(){
+    clearTimeout(fResizeT);
+    fResizeT = setTimeout(function(){ stepPx = 0; go(i); }, 120);
+  });
   var fRight = document.querySelector('.f-right');
   if(fRight){
     var lastWheel = 0;
@@ -370,13 +368,42 @@
       var next = i + (e.deltaY > 0 ? 1 : -1);
       if(next < 0 || next >= data.length) return;
       var now = Date.now();
-      if(now - lastWheel < 520){ e.preventDefault(); return; }
+      if(now - lastWheel < 520) return;
       lastWheel = now;
       go(next);
       e.preventDefault();
     }, {passive:false});
   }
   go(0);
+})();
+</script>
+
+<script>
+/* green card — pointer-driven background parallax */
+(function(){
+  var card = document.querySelector('.card-green');
+  if(!card) return;
+  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var AMP = .025, SCALE = 1.08, raf = 0, px = 0, py = 0, s = 1;
+  function apply(){
+    raf = 0;
+    card.style.setProperty('--px', px.toFixed(2) + 'px');
+    card.style.setProperty('--py', py.toFixed(2) + 'px');
+    card.style.setProperty('--s', s);
+  }
+  card.addEventListener('pointermove', function(e){
+    var r = card.getBoundingClientRect();
+    var nx = (e.clientX - r.left) / r.width - .5;
+    var ny = (e.clientY - r.top) / r.height - .5;
+    px = Math.max(-.5, Math.min(.5, nx)) * 2 * AMP * r.width;
+    py = Math.max(-.5, Math.min(.5, ny)) * 2 * AMP * r.height;
+    s = SCALE;
+    if(!raf) raf = requestAnimationFrame(apply);
+  });
+  card.addEventListener('pointerleave', function(){
+    px = 0; py = 0; s = 1;
+    if(!raf) raf = requestAnimationFrame(apply);
+  });
 })();
 </script>
 </body></html>
